@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Hair Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #27500A;
+    --green-mid: #3B6D11;
+    --green-light: #639922;
+    --green-pale: #EAF3DE;
+    --green-soft: #C0DD97;
+    --amber: #BA7517;
+    --amber-pale: #FAEEDA;
+    --amber-light: #FAC775;
+    --brown: #5F5E5A;
+    --brown-pale: #F1EFE8;
+    --brown-light: #D3D1C7;
+    --teal: #0F6E56;
+    --teal-pale: #E1F5EE;
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface2: #F5F4F0;
+    --border: rgba(90,85,70,0.13);
+    --border-md: rgba(90,85,70,0.22);
+    --text: #1C1A14;
+    --text2: #5A5549;
+    --text3: #9A9386;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-pill: 999px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR LAYOUT */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--green-dark);
+    padding: 2rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .sidebar-logo em { font-style: italic; color: var(--green-soft); }
+  .sidebar-tagline { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2.5rem; }
+
+  .nav-label { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; font-weight: 500; }
+
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    background: transparent; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 400;
+    width: 100%; text-align: left; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; margin-bottom: 2px;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-btn.active { background: rgba(255,255,255,0.14); color: #fff; font-weight: 500; }
+  .nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    line-height: 1.5;
+  }
+
+  .storage-meter {
+    margin-bottom: 14px;
+    width: 100%;
+  }
+  .storage-label {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: rgba(255,255,255,0.35);
+    margin-bottom: 4px; letter-spacing: 0.04em;
+  }
+  .storage-bar-bg {
+    width: 100%; height: 4px; background: rgba(255,255,255,0.08);
+    border-radius: 2px; overflow: hidden;
+  }
+  .storage-bar-fill {
+    height: 100%; border-radius: 2px;
+    transition: width 0.4s, background 0.4s;
+    background: var(--green-soft);
+  }
+  .storage-bar-fill.warn  { background: #E8B84B; }
+  .storage-bar-fill.danger{ background: #D96B6B; }
+
+  .sidebar-actions {
+    display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .sidebar-action-btn {
+    flex: 1; min-width: 60px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px; padding: 6px 4px;
+    font-size: 10px; color: rgba(255,255,255,0.6);
+    cursor: pointer; text-align: center;
+    transition: background 0.2s, color 0.2s; letter-spacing: 0.03em;
+  }
+  .sidebar-action-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+  /* MAIN */
+  .main { margin-left: 240px; flex: 1; padding: 2.5rem 2.5rem 4rem; max-width: 820px; }
+
+  .page-header { margin-bottom: 2rem; }
+  .page-header h1 { font-family: 'DM Serif Display', serif; font-size: 30px; font-weight: 400; color: var(--text); }
+  .page-header p { font-size: 14px; color: var(--text3); margin-top: 4px; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 12px; color: var(--text3); font-weight: 500; margin-bottom: 5px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 9px 13px; font-size: 14px;
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: var(--green-mid);
+  }
+  .form-row textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--green-mid); color: #fff; border: none;
+    padding: 10px 22px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+
+  .btn-ghost {
+    background: transparent; color: var(--text2);
+    border: 1px solid var(--border-md);
+    padding: 9px 18px; border-radius: var(--radius-sm);
+    font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost:hover { background: var(--surface2); }
+
+  /* STARS */
+  .star-row { display: flex; gap: 4px; }
+  .star { font-size: 22px; cursor: pointer; color: var(--border-md); transition: color 0.1s; line-height: 1; }
+  .star.lit { color: var(--amber); }
+
+  /* TAGS */
+  .tag {
+    display: inline-block; padding: 3px 10px;
+    border-radius: var(--radius-pill); font-size: 12px; font-weight: 500;
+  }
+  .tag-green { background: var(--green-pale); color: var(--green-dark); }
+  .tag-amber { background: var(--amber-pale); color: #854F0B; }
+  .tag-teal { background: var(--teal-pale); color: var(--teal); }
+  .tag-brown { background: var(--brown-pale); color: var(--brown); }
+
+  /* ENTRY CARDS */
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.125rem 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.15s;
+  }
+  .entry-card:hover { border-color: var(--border-md); }
+  .entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .entry-title { font-size: 15px; font-weight: 500; }
+  .entry-date { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .entry-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+  .del-btn {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 14px; padding: 2px 6px;
+    border-radius: 4px; line-height: 1;
+  }
+  .del-btn:hover { color: #A32D2D; background: #FCEBEB; }
+
+  /* STAT CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; margin-bottom: 5px; }
+  .stat-val { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.3; }
+
+  /* GOALS BOX */
+  .goals-box {
+    background: var(--green-pale);
+    border: 1px solid var(--green-soft);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--green-dark);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+  .goals-box .goals-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; margin-bottom: 4px; color: var(--green-mid); }
+
+  /* PHOTO GRID */
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .photo-slot {
+    aspect-ratio: 3/4; border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    overflow: hidden; position: relative;
+  }
+  .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-slot .photo-meta {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.55));
+    padding: 20px 10px 8px;
+    color: #fff; font-size: 11px; line-height: 1.3;
+  }
+
+  .upload-label {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border: 1.5px dashed var(--border-md);
+    border-radius: var(--radius-sm); background: var(--surface2);
+    color: var(--text3); font-size: 14px; cursor: pointer;
+    margin-bottom: 14px; transition: border-color 0.15s;
+  }
+  .upload-label:hover { border-color: var(--green-mid); color: var(--green-mid); }
+
+  .empty-state {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--text3); font-size: 14px;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+  .list-title { font-size: 13px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+
+  /* PHOTO PREVIEW */
+  #photo-preview-wrap { display: none; margin-bottom: 12px; }
+  #photo-preview-wrap img { width: 100px; height: 130px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+  /* EDIT MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 100;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 1.75rem; width: 100%; max-width: 560px;
+    max-height: 88vh; overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;
+  }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .modal-close {
+    background: none; border: none; font-size: 20px; cursor: pointer;
+    color: var(--text3); line-height: 1; padding: 4px 8px; border-radius: 4px;
+  }
+  .modal-close:hover { background: var(--surface2); color: var(--text); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 1.25rem; }
+
+  .picks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .pick-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pick-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green-mid);
+  }
+  .pick-card:hover { border-color: var(--green-mid); transform: translateY(-2px); }
+  .pick-brand { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
+  .pick-name { font-size: 14px; font-weight: 600; color: var(--text1); margin-bottom: 6px; line-height: 1.3; }
+  .pick-desc { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 14px; }
+  .pick-link {
+    display: inline-block;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--green-mid); text-decoration: none;
+    border-bottom: 1px solid currentColor; padding-bottom: 1px;
+  }
+  .pick-tag {
+    display: inline-block;
+    font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface3); color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .edit-btn {
+    background: none; border: 1px solid var(--border-md);
+    color: var(--text3); cursor: pointer; font-size: 12px;
+    padding: 3px 10px; border-radius: var(--radius-pill);
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .edit-btn:hover { background: var(--surface2); color: var(--green-mid); border-color: var(--green-mid); }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; padding: 1rem; gap: 6px; }
+    .sidebar-logo { width: 100%; margin-bottom: 0.5rem; }
+    .sidebar-tagline { display: none; }
+    .nav-label { display: none; }
+    .nav-btn { width: auto; padding: 7px 12px; }
+    .main { margin-left: 0; padding: 1.5rem 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .layout { flex-direction: column; }
+    .sidebar { bottom: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">My <em>Hair</em><br>Journal</div>
+    <div class="sidebar-tagline">Your hair story</div>
+    <div class="nav-label">Sections</div>
+    <button class="nav-btn active" onclick="showTab('stats', this)">
+      <span class="icon">✦</span> Hair Profile
+    </button>
+    <button class="nav-btn" onclick="showTab('products', this)">
+      <span class="icon">◈</span> Products
+    </button>
+    <button class="nav-btn" onclick="showTab('routines', this)">
+      <span class="icon">◉</span> Routines
+    </button>
+    <button class="nav-btn" onclick="showTab('progress', this)">
+      <span class="icon">◎</span> Progress
+    </button>
+    <button class="nav-btn" onclick="showTab('styles', this)">
+      <span class="icon">✿</span> Styles
+    </button>
+    <button class="nav-btn" onclick="showTab('picks', this)">
+      <span class="icon">★</span> FP Picks
+    </button>
+    <div class="sidebar-footer">
+      <div class="storage-meter">
+        <div class="storage-label">
+          <span>Storage</span>
+          <span id="storage-text">0 KB / 5 MB</span>
+        </div>
+        <div class="storage-bar-bg">
+          <div class="storage-bar-fill" id="storage-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="sidebar-action-btn" onclick="exportData()" title="Export all data as a backup file">⬇ Export</button>
+        <button class="sidebar-action-btn" onclick="document.getElementById('import-file').click()" title="Import a backup file">⬆ Import</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+      All data saved locally<br>in your browser.
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HAIR PROFILE -->
+    <div id="tab-stats" class="section active">
+      <div class="page-header">
+        <h1>Hair Profile</h1>
+        <p>Your hair stats and goals at a glance</p>
+      </div>
+      <div class="stats-grid" id="stats-display"></div>
+      <div id="goals-display"></div>
+      <div class="card">
+        <div class="card-title">Update profile</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Hair type</label>
+            <select id="s-type">
+              <option value="">Select...</option>
+              <option>1A – Straight</option><option>1B – Straight with body</option>
+              <option>2A – Wavy</option><option>2B – Wavy</option><option>2C – Wavy</option>
+              <option>3A – Curly</option><option>3B – Curly</option><option>3C – Curly</option>
+              <option>4A – Coily</option><option>4B – Coily</option><option>4C – Coily</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Porosity</label>
+            <select id="s-porosity">
+              <option value="">Select...</option>
+              <option>Low porosity</option><option>Normal porosity</option><option>High porosity</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Current length</label>
+            <select id="s-length">
+              <option value="">Select...</option>
+              <option>TWA (teenie weenie afro)</option><option>Ear length</option>
+              <option>Chin length</option><option>Shoulder length</option>
+              <option>Armpit length</option><option>Bra strap length</option>
+              <option>Mid back length</option><option>Waist length</option><option>Hip length</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Density</label>
+            <select id="s-density">
+              <option value="">Select...</option>
+              <option>Low density</option><option>Medium density</option><option>High density</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Texture</label>
+            <select id="s-texture">
+              <option value="">Select...</option>
+              <option>Fine</option><option>Medium</option><option>Coarse</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Scalp type</label>
+            <select id="s-scalp">
+              <option value="">Select...</option>
+              <option>Dry</option><option>Normal</option><option>Oily</option><option>Combination</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Hair goals &amp; notes</label>
+          <textarea id="s-goals" placeholder="e.g. growing to waist length, reducing breakage, retaining moisture..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="saveStats()">Save profile</button>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="tab-products" class="section">
+      <div class="page-header">
+        <h1>Products</h1>
+        <p>Track what works (and what doesn't)</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Add a product</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Brand</label>
+            <input id="p-brand" type="text" placeholder="e.g. SheaMoisture">
+          </div>
+          <div class="form-row">
+            <label>Product name</label>
+            <input id="p-name" type="text" placeholder="e.g. Curl Enhancing Smoothie">
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <select id="p-cat">
+              <option value="">Select...</option>
+              <option>Shampoo</option><option>Co-wash</option><option>Conditioner</option>
+              <option>Deep conditioner</option><option>Leave-in conditioner</option>
+              <option>Moisturiser</option><option>Sealant / oil</option>
+              <option>Styler / gel</option><option>Curl cream</option>
+              <option>Heat protectant</option><option>Treatment / mask</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Would repurchase?</label>
+            <select id="p-repurchase">
+              <option value="">Select...</option>
+              <option>Yes</option><option>Maybe</option><option>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Rating</label>
+          <div class="star-row" id="star-row">
+            <span class="star" data-v="1" onclick="setStars(1)">★</span>
+            <span class="star" data-v="2" onclick="setStars(2)">★</span>
+            <span class="star" data-v="3" onclick="setStars(3)">★</span>
+            <span class="star" data-v="4" onclick="setStars(4)">★</span>
+            <span class="star" data-v="5" onclick="setStars(5)">★</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <textarea id="p-notes" placeholder="Ingredients to watch, how it feels on your hair, when to use it..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="addProduct()">Add product</button>
+      </div>
+      <hr class="divider">
+      <div class="list-title">My products</div>
+      <div id="products-list"></div>
+    </div>
+
+    <!-- ROUTINES -->
+    <div id="tab-routines" class="section">
+      <div class="page-header">
+        <h1>Routines</h1>
+        <p>Log your wash days and styling sessions</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Log a routine</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Date</label>
+            <input id="r-date" type="date">
+          </div>
+          <div class="form-row">
+            <label>Routine type</label>
+            <select id="r-type">
+              <option value="">Select...</option>
+              <option>Wash day</option><option>Co-wash</option><option>Moisture refresh</option>
+              <option>Protective style</option><option>Scalp treatment</option>
+              <option>Deep condition</option><option>Trim</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Steps (one per line)</label>
+          <textarea id="r-steps" placeholder="Pre-poo with coconut oil&#10;Shampoo&#10;Deep conditioned 30 min&#10;Applied leave-in + gel&#10;Diffused on low heat"></textarea>
+        </div>
+        <div class="form-row">
+          <label>Products used</label>
+          <input id="r-products" type="text" placeholder="e.g. SheaMoisture Manuka Honey Masque, Eco Styler Gel">
+        </div>
+        <div class="form-row">
+          <label>How did it turn out?</label>
+          <select id="r-outcome">
+            <option value="">Select...</option>
+            <option>Amazing</option><option>Good</option><option>Okay</option><option>Not great</option><option>Bad</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <textarea id="r-notes" placeholder="What to repeat, what to avoid, observations..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="addRoutine()">Save routine</button>
+      </div>
+      <hr class="divider">
+      <div class="list-title">Routine log</div>
+      <div id="routines-list"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="tab-progress" class="section">
+      <div class="page-header">
+        <h1>Progress</h1>
+        <p>Photo diary of your hair journey</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Add progress entry</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Date</label>
+            <input id="ph-date" type="date">
+          </div>
+          <div class="form-row">
+            <label>Label</label>
+            <input id="ph-label" type="text" placeholder="e.g. Month 3 check-in, Post big chop">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <input id="ph-notes" type="text" placeholder="e.g. Length check, wash and go, twist out">
+        </div>
+        <div id="photo-preview-wrap"><img id="photo-preview" src="" alt="Preview"></div>
+        <label class="upload-label">
+          + Upload photo
+          <input type="file" accept="image/*" id="ph-file" style="display:none" onchange="handlePhoto(event)">
+        </label>
+        <button class="btn-primary" onclick="addPhoto()">Save entry</button>
+      </div>
+      <hr class="divider">
+      <div class="list-title">Progress gallery</div>
+      <div class="photo-grid" id="photo-grid"></div>
+      <div id="photo-list"></div>
+    </div>
+
+    <!-- STYLES -->
+    <div id="tab-styles" class="section">
+      <div class="page-header">
+        <h1>Styles</h1>
+        <p>Log and revisit every style you've worn</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Log a style</div>
+
+        <!-- Photo upload -->
+        <div class="form-row">
+          <label>Photo</label>
+          <div id="style-photo-preview-wrap" style="display:none;margin-bottom:10px;">
+            <img id="style-photo-preview" src="" alt="Preview" style="width:110px;height:145px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);">
+          </div>
+          <label class="upload-label">
+            + Upload style photo
+            <input type="file" accept="image/*" id="st-file" style="display:none" onchange="handleStylePhoto(event)">
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Style name</label>
+            <input id="st-name" type="text" placeholder="e.g. Box braids, Twist out, Sew-in">
+          </div>
+          <div class="form-row">
+            <label>Style category</label>
+            <select id="st-category">
+              <option value="">Select...</option>
+              <option>Natural (wash & go, twist out, braid out…)</option>
+              <option>Protective – braids</option>
+              <option>Protective – twists</option>
+              <option>Protective – locs</option>
+              <option>Protective – weave / sew-in</option>
+              <option>Protective – wig</option>
+              <option>Protective – other</option>
+              <option>Heat styled</option>
+              <option>Updo / bun</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Date done</label>
+            <input id="st-date" type="date">
+          </div>
+          <div class="form-row">
+            <label>Done by</label>
+            <select id="st-by">
+              <option value="">Select...</option>
+              <option>Myself</option>
+              <option>Salon / stylist</option>
+              <option>Friend / family</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Salon / stylist name</label>
+            <input id="st-salon" type="text" placeholder="e.g. Glow Hair Studio, Aunt Tina">
+          </div>
+          <div class="form-row">
+            <label>How long did you have it?</label>
+            <input id="st-duration" type="text" placeholder="e.g. 6 weeks, 3 days">
+          </div>
+          <div class="form-row">
+            <label>Did you like it?</label>
+            <select id="st-liked">
+              <option value="">Select...</option>
+              <option>Loved it ❤️</option>
+              <option>Liked it 👍</option>
+              <option>It was okay 😐</option>
+              <option>Didn't like it 👎</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Products / techniques used to achieve the style</label>
+          <textarea id="st-products" placeholder="e.g. Eco Styler gel, edge control, hot comb on 200°C, perm rods, threading…"></textarea>
+        </div>
+
+        <div class="form-row">
+          <label>Rating</label>
+          <div class="star-row" id="style-star-row">
+            <span class="star" data-v="1" onclick="setStyleStars(1)">★</span>
+            <span class="star" data-v="2" onclick="setStyleStars(2)">★</span>
+            <span class="star" data-v="3" onclick="setStyleStars(3)">★</span>
+            <span class="star" data-v="4" onclick="setStyleStars(4)">★</span>
+            <span class="star" data-v="5" onclick="setStyleStars(5)">★</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Notes &amp; observations</label>
+          <textarea id="st-notes" placeholder="How did your hair feel? Any tips to remember? Would you do it again?"></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="addStyle()">Save style</button>
+      </div>
+
+      <hr class="divider">
+      <div class="list-title">Style log</div>
+      <div id="styles-list"></div>
+    </div>
+
+    <!-- FP PICKS -->
+    <div id="tab-picks" class="section">
+      <div class="page-header">
+        <h1>FP Picks</h1>
+        <p>Products we love and recommend — curated by Follicle Press</p>
+      </div>
+
+      <div class="card" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:28px;">
+        <div style="font-size:13px;color:var(--text2);line-height:1.7;">
+          ✦ Some links below are affiliate links — if you purchase through them, Follicle Press earns a small commission at no extra cost to you. We only recommend products we genuinely believe in.
+        </div>
+      </div>
+
+      <!-- NATURAL HAIR PICKS -->
+      <div class="list-title" style="margin-bottom:16px;">Natural &amp; Textured Hair</div>
+      <div class="picks-grid" id="natural-picks-grid"></div>
+
+      <!-- GENERAL PICKS -->
+      <div class="list-title" style="margin-top:36px;margin-bottom:16px;">All Hair Types</div>
+      <div class="picks-grid" id="general-picks-grid"></div>
+
+      <div style="text-align:center;padding:32px 0 8px;">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Find the full curated list with updated links at</div>
+        <a href="https://folliclepress.com/picks" target="_blank" style="font-family:var(--font-display);font-size:18px;color:var(--green-mid);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;">folliclepress.com/picks →</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Edit Entry</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="modal-save-btn">Save changes</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let starRating = 0;
+  let pendingPhotoData = null;
+
+  function getStore(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+  }
+  function setStore(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+  function getObj(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
+  }
+
+  function showTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    if (tab === 'stats') renderStats();
+    if (tab === 'products') renderProducts();
+    if (tab === 'routines') renderRoutines();
+    if (tab === 'progress') renderProgress();
+    if (tab === 'styles') renderStyles();
+    if (tab === 'picks') renderPicks();
+  }
+
+  function setStars(n) {
+    starRating = n;
+    document.querySelectorAll('.star').forEach(s => {
+      s.classList.toggle('lit', parseInt(s.dataset.v) <= n);
+    });
+  }
+
+  // STATS
+  function saveStats() {
+    const data = {
+      type: document.getElementById('s-type').value,
+      porosity: document.getElementById('s-porosity').value,
+      length: document.getElementById('s-length').value,
+      density: document.getElementById('s-density').value,
+      texture: document.getElementById('s-texture').value,
+      scalp: document.getElementById('s-scalp').value,
+      goals: document.getElementById('s-goals').value
+    };
+    localStorage.setItem('hair_stats', JSON.stringify(data));
+    renderStats();
+  }
+
+  function renderStats() {
+    const data = getObj('hair_stats');
+    const fields = [
+      { label: 'Hair type', val: data.type },
+      { label: 'Porosity', val: data.porosity },
+      { label: 'Length', val: data.length },
+      { label: 'Density', val: data.density },
+      { label: 'Texture', val: data.texture },
+      { label: 'Scalp', val: data.scalp }
+    ];
+    const el = document.getElementById('stats-display');
+    const filled = fields.filter(f => f.val);
+    el.innerHTML = filled.map(f => `
+      <div class="stat-card">
+        <div class="stat-label">${f.label}</div>
+        <div class="stat-val">${f.val}</div>
+      </div>
+    `).join('');
+    const goalsEl = document.getElementById('goals-display');
+    if (data.goals) {
+      goalsEl.innerHTML = `<div class="goals-box"><div class="goals-label">My goals</div>${data.goals}</div>`;
+    } else { goalsEl.innerHTML = ''; }
+    if (data.type) {
+      ['type','porosity','length','density','texture','scalp'].forEach(k => {
+        const el = document.getElementById('s-' + k);
+        if (el && data[k]) el.value = data[k];
+      });
+      if (data.goals) document.getElementById('s-goals').value = data.goals;
+    }
+  }
+
+  // PRODUCTS
+  function addProduct() {
+    const brand = document.getElementById('p-brand').value.trim();
+    const name = document.getElementById('p-name').value.trim();
+    if (!brand && !name) return;
+    const products = getStore('hair_products');
+    products.unshift({
+      id: Date.now(), brand, name,
+      category: document.getElementById('p-cat').value,
+      rating: starRating,
+      repurchase: document.getElementById('p-repurchase').value,
+      notes: document.getElementById('p-notes').value.trim(),
+      date: new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+    });
+    setStore('hair_products', products);
+    ['p-brand','p-name','p-notes'].forEach(id => document.getElementById(id).value = '');
+    ['p-cat','p-repurchase'].forEach(id => document.getElementById(id).value = '');
+    setStars(0);
+    renderProducts();
+  }
+
+  function deleteProduct(id) {
+    setStore('hair_products', getStore('hair_products').filter(p => p.id !== id));
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const products = getStore('hair_products');
+    const el = document.getElementById('products-list');
+    if (!products.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">◈</div>No products added yet.<br>Start by adding your first product above.</div>';
+      return;
+    }
+    const rColor = { 'Yes': 'tag-green', 'Maybe': 'tag-amber', 'No': 'tag-brown' };
+    el.innerHTML = products.map(p => `
+      <div class="entry-card">
+        <div class="entry-header">
+          <div>
+            <div class="entry-title">${[p.brand, p.name].filter(Boolean).join(' – ')}</div>
+            <div class="entry-date">${p.date}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="edit-btn" onclick="editProduct(${p.id})">Edit</button>
+            <button class="del-btn" onclick="deleteProduct(${p.id})">✕</button>
+          </div>
+        </div>
+        ${p.rating ? `<div style="color:#BA7517;font-size:18px;margin:6px 0 2px;">${'★'.repeat(p.rating)}<span style="color:var(--border-md);">${'★'.repeat(5-p.rating)}</span></div>` : ''}
+        <div class="entry-meta">
+          ${p.category ? `<span class="tag tag-green">${p.category}</span>` : ''}
+          ${p.repurchase ? `<span class="tag ${rColor[p.repurchase]||'tag-brown'}">Repurchase: ${p.repurchase}</span>` : ''}
+        </div>
+        ${p.notes ? `<div style="font-size:13px;color:var(--text2);margin-top:10px;line-height:1.5;">${p.notes}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // ROUTINES
+  function addRoutine() {
+    const type = document.getElementById('r-type').value;
+    if (!type) return;
+    const routines = getStore('hair_routines');
+    routines.unshift({
+      id: Date.now(),
+      date: document.getElementById('r-date').value,
+      type,
+      steps: document.getElementById('r-steps').value.trim(),
+      products: document.getElementById('r-products').value.trim(),
+      outcome: document.getElementById('r-outcome').value,
+      notes: document.getElementById('r-notes').value.trim()
+    });
+    setStore('hair_routines', routines);
+    ['r-steps','r-notes'].forEach(id => document.getElementById(id).value = '');
+    ['r-type','r-outcome'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('r-products').value = '';
+    renderRoutines();
+  }
+
+  function deleteRoutine(id) {
+    setStore('hair_routines', getStore('hair_routines').filter(r => r.id !== id));
+    renderRoutines();
+  }
+
+  const outcomeColor = { 'Amazing':'tag-green','Good':'tag-teal','Okay':'tag-amber','Not great':'tag-amber','Bad':'tag-brown' };
+
+  function renderRoutines() {
+    const routines = getStore('hair_routines');
+    const el = document.getElementById('routines-list');
+    if (!routines.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">◉</div>No routines logged yet.<br>Log your first wash day above.</div>';
+      return;
+    }
+    el.innerHTML = routines.map(r => `
+      <div class="entry-card">
+        <div class="entry-header">
+          <div>
+            <div class="entry-title">${r.type}</div>
+            <div class="entry-date">${r.date || 'No date'}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="edit-btn" onclick="editRoutine(${r.id})">Edit</button>
+            <button class="del-btn" onclick="deleteRoutine(${r.id})">✕</button>
+          </div>
+        </div>
+        ${r.outcome ? `<div class="entry-meta"><span class="tag ${outcomeColor[r.outcome]||'tag-brown'}">${r.outcome}</span></div>` : ''}
+        ${r.steps ? `<div style="font-size:13px;color:var(--text2);margin-top:10px;white-space:pre-line;line-height:1.6;">${r.steps}</div>` : ''}
+        ${r.products ? `<div style="font-size:12px;color:var(--text3);margin-top:8px;">Products: ${r.products}</div>` : ''}
+        ${r.notes ? `<div style="font-size:13px;color:var(--text2);margin-top:8px;">${r.notes}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // PROGRESS
+  function handlePhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingPhotoData = e.target.result;
+      document.getElementById('photo-preview').src = pendingPhotoData;
+      document.getElementById('photo-preview-wrap').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addPhoto() {
+    const label = document.getElementById('ph-label').value.trim();
+    if (!label && !pendingPhotoData) return;
+    const photos = getStore('hair_progress');
+    photos.unshift({
+      id: Date.now(),
+      date: document.getElementById('ph-date').value,
+      label: label || 'Progress entry',
+      notes: document.getElementById('ph-notes').value.trim(),
+      img: pendingPhotoData || null
+    });
+    setStore('hair_progress', photos);
+    document.getElementById('ph-date').value = new Date().toISOString().split('T')[0];
+    ['ph-label','ph-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ph-file').value = '';
+    document.getElementById('photo-preview-wrap').style.display = 'none';
+    pendingPhotoData = null;
+    renderProgress();
+  }
+
+  function deletePhoto(id) {
+    setStore('hair_progress', getStore('hair_progress').filter(p => p.id !== id));
+    renderProgress();
+  }
+
+  function renderProgress() {
+    const photos = getStore('hair_progress');
+    const grid = document.getElementById('photo-grid');
+    const list = document.getElementById('photo-list');
+    const withPhotos = photos.filter(p => p.img);
+    grid.innerHTML = withPhotos.map(p => `
+      <div class="photo-slot">
+        <img src="${p.img}" alt="${p.label}">
+        <div class="photo-meta"><strong>${p.label}</strong><br>${p.date || ''}</div>
+      </div>
+    `).join('');
+    if (!photos.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">◎</div>No progress entries yet.<br>Add your first photo above.</div>';
+      return;
+    }
+    list.innerHTML = photos.map(p => `
+      <div class="entry-card">
+        <div class="entry-header">
+          <div>
+            <div class="entry-title">${p.label}</div>
+            <div class="entry-date">${p.date || 'No date'}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="edit-btn" onclick="editProgress(${p.id})">Edit</button>
+            <button class="del-btn" onclick="deletePhoto(${p.id})">✕</button>
+          </div>
+        </div>
+        ${p.notes ? `<div style="font-size:13px;color:var(--text2);margin-top:6px;">${p.notes}</div>` : ''}
+        ${!p.img ? `<div style="font-size:12px;color:var(--text3);margin-top:6px;">No photo attached</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // STYLES
+  let styleStarRating = 0;
+  let pendingStylePhoto = null;
+
+  function handleStylePhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingStylePhoto = e.target.result;
+      document.getElementById('style-photo-preview').src = pendingStylePhoto;
+      document.getElementById('style-photo-preview-wrap').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setStyleStars(n) {
+    styleStarRating = n;
+    document.querySelectorAll('#style-star-row .star').forEach(s => {
+      s.classList.toggle('lit', parseInt(s.dataset.v) <= n);
+    });
+  }
+
+  function addStyle() {
+    const name = document.getElementById('st-name').value.trim();
+    const category = document.getElementById('st-category').value;
+    if (!name && !category) { alert('Please enter at least a style name or category.'); return; }
+    const styles = getStore('hair_styles');
+    styles.unshift({
+      id: Date.now(),
+      name: name || 'Untitled style',
+      category,
+      date: document.getElementById('st-date').value,
+      by: document.getElementById('st-by').value,
+      salon: document.getElementById('st-salon').value.trim(),
+      duration: document.getElementById('st-duration').value.trim(),
+      liked: document.getElementById('st-liked').value,
+      products: document.getElementById('st-products').value.trim(),
+      rating: styleStarRating,
+      notes: document.getElementById('st-notes').value.trim(),
+      img: pendingStylePhoto || null
+    });
+    setStore('hair_styles', styles);
+    ['st-name','st-salon','st-duration','st-products','st-notes'].forEach(id => document.getElementById(id).value = '');
+    ['st-category','st-by','st-liked'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('st-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('st-file').value = '';
+    document.getElementById('style-photo-preview-wrap').style.display = 'none';
+    pendingStylePhoto = null;
+    setStyleStars(0);
+    renderStyles();
+  }
+
+  function deleteStyle(id) {
+    if (!confirm('Delete this style entry?')) return;
+    setStore('hair_styles', getStore('hair_styles').filter(s => s.id !== id));
+    renderStyles();
+  }
+
+  const likedColor = {
+    'Loved it ❤️': 'tag-green',
+    'Liked it 👍': 'tag-teal',
+    'It was okay 😐': 'tag-amber',
+    "Didn't like it 👎": 'tag-brown'
+  };
+
+  function renderStyles() {
+    const styles = getStore('hair_styles');
+    const el = document.getElementById('styles-list');
+    if (!styles.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">✿</div>No styles logged yet.<br>Add your first style above.</div>';
+      return;
+    }
+    el.innerHTML = styles.map(s => `
+      <div class="entry-card" style="display:flex;gap:14px;align-items:flex-start;">
+        ${s.img ? `<img src="${s.img}" alt="${esc(s.name)}" style="width:80px;min-width:80px;height:105px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);">` : ''}
+        <div style="flex:1;min-width:0;">
+          <div class="entry-header">
+            <div>
+              <div class="entry-title">${esc(s.name)}</div>
+              <div class="entry-date">${s.date ? formatDate(s.date) : 'No date'}${s.salon ? ' · ' + esc(s.salon) : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="edit-btn" onclick="editStyle(${s.id})">Edit</button>
+              <button class="del-btn" onclick="deleteStyle(${s.id})">✕</button>
+            </div>
+          </div>
+          ${s.rating ? `<div style="color:#BA7517;font-size:17px;margin:5px 0 2px;">${'★'.repeat(s.rating)}<span style="color:var(--border-md);">${'★'.repeat(5-s.rating)}</span></div>` : ''}
+          <div class="entry-meta">
+            ${s.category ? `<span class="tag tag-green">${esc(s.category)}</span>` : ''}
+            ${s.liked ? `<span class="tag ${likedColor[s.liked]||'tag-brown'}">${s.liked}</span>` : ''}
+            ${s.by ? `<span class="tag tag-brown">${esc(s.by)}</span>` : ''}
+            ${s.duration ? `<span class="tag tag-teal">⏱ ${esc(s.duration)}</span>` : ''}
+          </div>
+          ${s.products ? `<div style="font-size:12px;color:var(--text3);margin-top:8px;line-height:1.5;"><strong style="color:var(--text2);">Products / techniques:</strong> ${esc(s.products)}</div>` : ''}
+          ${s.notes ? `<div style="font-size:13px;color:var(--text2);margin-top:8px;line-height:1.5;">${esc(s.notes)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── MODAL SYSTEM ──
+  let modalEditPhotoData = null;
+
+  function openModal(title, bodyHTML, onSave) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHTML;
+    document.getElementById('modal-save-btn').onclick = onSave;
+    document.getElementById('edit-modal').classList.add('open');
+    modalEditPhotoData = null;
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+    modalEditPhotoData = null;
+  }
+
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function starsHTML(id, current) {
+    return `<div class="star-row" id="${id}">${[1,2,3,4,5].map(n =>
+      `<span class="star${current>=n?' lit':''}" style="font-size:22px;cursor:pointer;color:${current>=n?'#BA7517':'rgba(90,85,70,0.22)'}" data-v="${n}" onclick="modalSetStars('${id}',${n})"">★</span>`
+    ).join('')}</div>`;
+  }
+
+  function modalSetStars(rowId, n) {
+    document.querySelectorAll(`#${rowId} span`).forEach(s => {
+      const v = parseInt(s.dataset.v);
+      s.style.color = v <= n ? '#BA7517' : 'rgba(90,85,70,0.22)';
+      s.dataset.lit = v <= n ? '1' : '0';
+    });
+    document.getElementById(rowId).dataset.val = n;
+  }
+
+  function modalGetStars(rowId) {
+    return parseInt(document.getElementById(rowId).dataset.val || '0');
+  }
+
+  function fRow(label, inputHTML) {
+    return `<div class="form-row"><label>${label}</label>${inputHTML}</div>`;
+  }
+  function fi(id, val, placeholder='') {
+    return `<input type="text" id="${id}" value="${esc(val||'')}" placeholder="${placeholder}">`;
+  }
+  function fd(id, val) {
+    return `<input type="date" id="${id}" value="${val||''}">`;
+  }
+  function fta(id, val, placeholder='') {
+    return `<textarea id="${id}" placeholder="${placeholder}">${esc(val||'')}</textarea>`;
+  }
+  function fsel(id, options, current) {
+    return `<select id="${id}">${options.map(o =>
+      `<option value="${o}"${o===current?' selected':''}>${o||'Select...'}</option>`
+    ).join('')}</select>`;
+  }
+
+  // ── EDIT STYLE ──
+  function editStyle(id) {
+    const styles = getStore('hair_styles');
+    const s = styles.find(x => x.id === id);
+    if (!s) return;
+    const body = `
+      ${s.img ? `<div style="margin-bottom:10px;"><img src="${s.img}" style="width:80px;height:105px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;margin-bottom:6px;" id="modal-img-preview"><label class="upload-label" style="margin-bottom:0;">Replace photo<input type="file" accept="image/*" style="display:none" onchange="modalHandlePhoto(event)"></label></div>` : `<div style="margin-bottom:10px;"><label class="upload-label" style="margin-bottom:0;">+ Add photo<input type="file" accept="image/*" style="display:none" onchange="modalHandlePhoto(event)"></label></div>`}
+      <div class="form-grid">
+        ${fRow('Style name', fi('e-name', s.name))}
+        ${fRow('Category', fsel('e-category', ['','Natural (wash & go, twist out, braid out…)','Protective – braids','Protective – twists','Protective – locs','Protective – weave / sew-in','Protective – wig','Protective – other','Heat styled','Updo / bun','Other'], s.category))}
+        ${fRow('Date done', fd('e-date', s.date))}
+        ${fRow('Done by', fsel('e-by', ['','Myself','Salon / stylist','Friend / family'], s.by))}
+        ${fRow('Salon / stylist', fi('e-salon', s.salon))}
+        ${fRow('How long?', fi('e-duration', s.duration, 'e.g. 6 weeks'))}
+        ${fRow('Did you like it?', fsel('e-liked', ['','Loved it ❤️','Liked it 👍','It was okay 😐',"Didn't like it 👎"], s.liked))}
+      </div>
+      ${fRow('Products / techniques', fta('e-products', s.products, 'Products and techniques used…'))}
+      ${fRow('Rating', starsHTML('e-stars', s.rating))}
+      ${fRow('Notes', fta('e-notes', s.notes, 'Notes and observations…'))}
+    `;
+    openModal('Edit Style', body, () => {
+      s.name     = document.getElementById('e-name').value.trim() || s.name;
+      s.category = document.getElementById('e-category').value;
+      s.date     = document.getElementById('e-date').value;
+      s.by       = document.getElementById('e-by').value;
+      s.salon    = document.getElementById('e-salon').value.trim();
+      s.duration = document.getElementById('e-duration').value.trim();
+      s.liked    = document.getElementById('e-liked').value;
+      s.products = document.getElementById('e-products').value.trim();
+      s.rating   = modalGetStars('e-stars');
+      s.notes    = document.getElementById('e-notes').value.trim();
+      if (modalEditPhotoData) s.img = modalEditPhotoData;
+      setStore('hair_styles', styles);
+      closeModal();
+      renderStyles();
+    });
+  }
+
+  function modalHandlePhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      modalEditPhotoData = e.target.result;
+      const prev = document.getElementById('modal-img-preview');
+      if (prev) prev.src = modalEditPhotoData;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── EDIT PRODUCT ──
+  function editProduct(id) {
+    const products = getStore('hair_products');
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    const body = `
+      <div class="form-grid">
+        ${fRow('Brand', fi('ep-brand', p.brand, 'e.g. SheaMoisture'))}
+        ${fRow('Product name', fi('ep-name', p.name, 'e.g. Curl Enhancing Smoothie'))}
+        ${fRow('Category', fsel('ep-cat', ['','Shampoo','Co-wash','Conditioner','Deep conditioner','Leave-in conditioner','Moisturiser','Sealant / oil','Styler / gel','Curl cream','Heat protectant','Treatment / mask','Other'], p.category))}
+        ${fRow('Would repurchase?', fsel('ep-repurchase', ['','Yes','Maybe','No'], p.repurchase))}
+      </div>
+      ${fRow('Rating', starsHTML('ep-stars', p.rating))}
+      ${fRow('Notes', fta('ep-notes', p.notes, 'Ingredients, how it feels, when to use…'))}
+    `;
+    openModal('Edit Product', body, () => {
+      p.brand      = document.getElementById('ep-brand').value.trim();
+      p.name       = document.getElementById('ep-name').value.trim();
+      p.category   = document.getElementById('ep-cat').value;
+      p.repurchase = document.getElementById('ep-repurchase').value;
+      p.rating     = modalGetStars('ep-stars');
+      p.notes      = document.getElementById('ep-notes').value.trim();
+      setStore('hair_products', products);
+      closeModal();
+      renderProducts();
+    });
+  }
+
+  // ── EDIT ROUTINE ──
+  function editRoutine(id) {
+    const routines = getStore('hair_routines');
+    const r = routines.find(x => x.id === id);
+    if (!r) return;
+    const body = `
+      <div class="form-grid">
+        ${fRow('Date', fd('er-date', r.date))}
+        ${fRow('Routine type', fsel('er-type', ['','Wash day','Co-wash','Moisture refresh','Protective style','Scalp treatment','Deep condition','Trim','Other'], r.type))}
+      </div>
+      ${fRow('Steps (one per line)', fta('er-steps', r.steps, 'Steps…'))}
+      ${fRow('Products used', fi('er-products', r.products, 'Products used…'))}
+      ${fRow('How did it turn out?', fsel('er-outcome', ['','Amazing','Good','Okay','Not great','Bad'], r.outcome))}
+      ${fRow('Notes', fta('er-notes', r.notes, 'Notes…'))}
+    `;
+    openModal('Edit Routine', body, () => {
+      r.date     = document.getElementById('er-date').value;
+      r.type     = document.getElementById('er-type').value;
+      r.steps    = document.getElementById('er-steps').value.trim();
+      r.products = document.getElementById('er-products').value.trim();
+      r.outcome  = document.getElementById('er-outcome').value;
+      r.notes    = document.getElementById('er-notes').value.trim();
+      setStore('hair_routines', routines);
+      closeModal();
+      renderRoutines();
+    });
+  }
+
+  // ── EDIT PROGRESS ──
+  function editProgress(id) {
+    const photos = getStore('hair_progress');
+    const p = photos.find(x => x.id === id);
+    if (!p) return;
+    const body = `
+      ${p.img ? `<div style="margin-bottom:10px;"><img src="${p.img}" style="width:80px;height:105px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;margin-bottom:6px;" id="modal-img-preview"><label class="upload-label" style="margin-bottom:0;">Replace photo<input type="file" accept="image/*" style="display:none" onchange="modalHandlePhoto(event)"></label></div>` : `<div style="margin-bottom:10px;"><label class="upload-label" style="margin-bottom:0;">+ Add photo<input type="file" accept="image/*" style="display:none" onchange="modalHandlePhoto(event)"></label></div>`}
+      <div class="form-grid">
+        ${fRow('Date', fd('epr-date', p.date))}
+        ${fRow('Label', fi('epr-label', p.label, 'e.g. Month 3 check-in'))}
+      </div>
+      ${fRow('Notes', fi('epr-notes', p.notes, 'e.g. wash and go, twist out'))}
+    `;
+    openModal('Edit Progress Entry', body, () => {
+      p.date  = document.getElementById('epr-date').value;
+      p.label = document.getElementById('epr-label').value.trim() || p.label;
+      p.notes = document.getElementById('epr-notes').value.trim();
+      if (modalEditPhotoData) p.img = modalEditPhotoData;
+      setStore('hair_progress', photos);
+      closeModal();
+      renderProgress();
+    });
+  }
+
+  function formatDate(d) {
+    if (!d) return '';
+    const dt = new Date(d + 'T00:00:00');
+    return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+  }
+
+  function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // FP PICKS DATA
+  const naturalPicks = [
+    { brand: 'SheaMoisture', name: 'Jamaican Black Castor Oil Strengthen & Restore Shampoo', desc: 'Deeply cleanses while strengthening natural hair. Great for transitioning or low porosity hair.', tag: 'Shampoo', url: 'https://www.sheamoisture.com' },
+    { brand: 'Mielle Organics', name: 'Rosemary Mint Scalp & Hair Strengthening Oil', desc: 'A cult favourite for scalp health and hair growth. Lightweight and absorbs quickly.', tag: 'Scalp oil', url: 'https://www.mielleorganics.com' },
+    { brand: 'Cantu', name: 'Shea Butter Leave-In Conditioning Repair Cream', desc: 'Moisturises and detangles in one step. Works beautifully on 3C–4C hair.', tag: 'Leave-in', url: 'https://www.cantubeauty.com' },
+    { brand: 'Aunt Jackie\'s', name: 'Don\'t Shrink Flaxseed Elongating Curling Gel', desc: 'Defines curls without crunch and reduces shrinkage significantly. No white cast.', tag: 'Styler', url: 'https://auntjackiescurlsandcoils.com' },
+    { brand: 'Design Essentials', name: 'Agave & Lavender Moisturising Blow Dry & Style Primer', desc: 'Protects against heat while adding incredible softness and shine.', tag: 'Heat protect', url: 'https://www.designessentials.com' },
+    { brand: 'Olaplex', name: 'No.3 Hair Perfector', desc: 'Repairs broken bonds in damaged or chemically treated natural hair. Worth every penny.', tag: 'Treatment', url: 'https://www.olaplex.com' },
+  ];
+
+  const generalPicks = [
+    { brand: 'Olaplex', name: 'No.4 Bond Maintenance Shampoo', desc: 'Repairs and protects all hair types. Particularly transformative on colour-treated or damaged hair.', tag: 'Shampoo', url: 'https://www.olaplex.com' },
+    { brand: 'Moroccanoil', name: 'Moroccanoil Treatment', desc: 'The original argan oil treatment. Adds incredible shine and reduces frizz on any hair type.', tag: 'Oil', url: 'https://www.moroccanoil.com' },
+    { brand: 'GHD', name: 'Platinum+ Styler', desc: 'Predictive technology that senses and adapts to your hair. Styles with less heat damage.', tag: 'Heat tool', url: 'https://www.ghdhair.com' },
+    { brand: 'Living Proof', name: 'Perfect Hair Day Dry Shampoo', desc: 'Absorbs oil without leaving white residue. Genuinely extends styles by 1–2 days.', tag: 'Dry shampoo', url: 'https://www.livingproof.com' },
+    { brand: 'Kerastase', name: 'Discipline Bain Fluidealiste Shampoo', desc: 'Controls frizz and adds smoothness from the first wash. Works on all textures.', tag: 'Shampoo', url: 'https://www.kerastase.com' },
+    { brand: 'Bumble and bumble', name: 'Hairdresser\'s Invisible Oil Heat/UV Protective Primer', desc: 'Lightweight primer that protects from heat and UV while adding serious softness.', tag: 'Primer', url: 'https://www.bumbleandbumble.com' },
+  ];
+
+  function renderPicks() {
+    const naturalEl = document.getElementById('natural-picks-grid');
+    const generalEl = document.getElementById('general-picks-grid');
+    if (!naturalEl || !generalEl) return;
+
+    const buildCard = (p) => `
+      <div class="pick-card">
+        <div class="pick-brand">${p.brand}</div>
+        <div class="pick-name">${p.name}</div>
+        <div class="pick-tag">${p.tag}</div>
+        <div class="pick-desc">${p.desc}</div>
+        <a class="pick-link" href="${p.url}" target="_blank">Shop now →</a>
+      </div>`;
+
+    naturalEl.innerHTML = naturalPicks.map(buildCard).join('');
+    generalEl.innerHTML = generalPicks.map(buildCard).join('');
+  }
+
+  // ── IMAGE COMPRESSION ──
+  function compressImage(file, maxW, maxH, quality, callback) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW || h > maxH) {
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.round(w * ratio); h = Math.round(h * ratio);
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        callback(cv.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── STORAGE METER ──
+  function updateStorageMeter() {
+    try {
+      let total = 0;
+      for (let k in localStorage) {
+        if (localStorage.hasOwnProperty(k)) total += (localStorage[k].length * 2);
+      }
+      const maxBytes = 5 * 1024 * 1024;
+      const pct = Math.min((total / maxBytes) * 100, 100);
+      const fmt = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(2) + ' MB';
+      const el = document.getElementById('storage-text');
+      const bar = document.getElementById('storage-bar');
+      if (el) el.textContent = `${fmt(total)} / 5 MB`;
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.className = 'storage-bar-fill' + (pct > 85 ? ' danger' : pct > 60 ? ' warn' : '');
+      }
+    } catch(e) {}
+  }
+
+  // ── EXPORT ──
+  function exportData() {
+    const keys = ['hair_stats','hair_products','hair_routines','hair_photos','hair_styles'];
+    const data = { _exported: new Date().toISOString(), _version: '1' };
+    keys.forEach(k => { const v = localStorage.getItem(k); if (v) data[k] = v; });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `follicle-press-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ── IMPORT ──
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data._version) { alert("This doesn't look like a Follicle Press backup file."); return; }
+        if (!confirm('This will replace all current journal data with the backup. Continue?')) return;
+        ['hair_stats','hair_products','hair_routines','hair_photos','hair_styles'].forEach(k => {
+          if (data[k]) localStorage.setItem(k, data[k]);
+        });
+        alert('✓ Data imported! Reloading your journal...');
+        location.reload();
+      } catch { alert('Could not read the file. Make sure it\'s a valid Follicle Press export.'); }
+    };
+    r.readAsText(file);
+    event.target.value = '';
+  }
+
+  // ── WIRE UP COMPRESSED PHOTO UPLOADS ──
+  function wirePhotoInput(inputId, onCompressed) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.onchange = function(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      compressImage(file, 900, 1100, 0.78, onCompressed);
+    };
+  }
+
+  wirePhotoInput('photo-upload', compressed => {
+    pendingPhotoData = compressed;
+    const p = document.getElementById('photo-preview');
+    if (p) { p.src = compressed; p.style.display = 'block'; }
+  });
+
+  wirePhotoInput('st-file', compressed => {
+    pendingStylePhoto = compressed;
+    document.getElementById('style-photo-preview').src = compressed;
+    document.getElementById('style-photo-preview-wrap').style.display = 'block';
+  });
+
+  // Update meter after every store write
+  const _origSet = setStore;
+  function setStore(k, v) { _origSet(k, v); updateStorageMeter(); }
+
+  // Init
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('r-date').value = today;
+  document.getElementById('ph-date').value = today;
+  document.getElementById('st-date').value = today;
+  renderStats();
+  renderStyles();
+  updateStorageMeter();
+
+
+</script>
+</body>
+</html>
